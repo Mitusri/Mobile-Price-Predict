@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Price Predictor</title>
+    <!-- Load Tailwind CSS from CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for browser compatibility (sliders) */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        /* Chrome, Safari, Opera, Edge */
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #d1d5db; /* gray-300 */
+            height: 0.5rem;
+            border-radius: 0.5rem;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -0.25rem; /* (track_height - thumb_height) / 2 */
+            background-color: #3b82f6; /* blue-500 */
+            height: 1rem;
+            width: 1rem;
+            border-radius: 50%;
+        }
+        
+        /* Firefox */
+        input[type="range"]::-moz-range-track {
+            background: #d1d5db; /* gray-300 */
+            height: 0.5rem;
+            border-radius: 0.5rem;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            background-color: #3b82f6; /* blue-500 */
+            height: 1rem;
+            width: 1rem;
+            border-radius: 50%;
+            border: 0;
+        }
+
+        /* Hide the default number input spinner */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        
+        <!-- Sidebar for Inputs -->
+        <aside class="w-full md:w-1/3 lg:w-1/4 bg-white p-6 shadow-lg">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">Enter Phone Details</h2>
+            
+            <form id="predictor-form" class="space-y-4">
+                
+                <!-- Brand -->
+                <div>
+                    <label for="brand" class="block text-sm font-medium text-gray-700">Brand</label>
+                    <select id="brand" name="brand" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm">
+                        <option value="">Select Brand</option>
+                    </select>
+                </div>
+
+                <!-- Model -->
+                <div>
+                    <label for="model" class="block text-sm font-medium text-gray-700">Model</label>
+                    <select id="model" name="model" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm" disabled>
+                        <option value="">Select Brand First</option>
+                    </select>
+                </div>
+
+                <!-- RAM -->
+                <div>
+                    <label for="ram" class="block text-sm font-medium text-gray-700">RAM (GB)</label>
+                    <select id="ram" name="ram" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm">
+                        <option value="">Select RAM</option>
+                    </select>
+                </div>
+
+                <!-- Storage -->
+                <div>
+                    <label for="storage" class="block text-sm font-medium text-gray-700">Storage (GB)</label>
+                    <select id="storage" name="storage" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm">
+                        <option value="">Select Storage</option>
+                    </select>
+                </div>
+
+                <!-- Condition -->
+                <div>
+                    <label for="condition" class="block text-sm font-medium text-gray-700">Condition</label>
+                    <select id="condition" name="condition" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm">
+                        <option value="">Select Condition</option>
+                    </select>
+                </div>
+
+                <!-- Battery Health -->
+                <div>
+                    <label for="battery" class="block text-sm font-medium text-gray-700">Battery Health (<span id="battery-value">80</span>%)</label>
+                    <input id="battery" name="battery" type="range" min="0" max="100" value="80" class="mt-1 w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- Age of Phone -->
+                <div>
+                    <label for="age" class="block text-sm font-medium text-gray-700">Age of Phone (<span id="age-value">2</span> Years)</label>
+                    <input id="age" name="age" type="range" min="0" max="10" value="2" step="1" class="mt-1 w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- Original Price -->
+                <div>
+                    <label for="original-price" class="block text-sm font-medium text-gray-700">Original Price (INR)</label>
+                    <div class="mt-1 relative rounded-md shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="text-gray-500 sm:text-sm">₹</span>
+                        </div>
+                        <input type="number" name="original-price" id="original-price" class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-7 pr-12 sm:text-sm border-gray-300 rounded-md py-2" placeholder="0" value="50000">
+                    </div>
+                </div>
+
+                <!-- Predict Button -->
+                <button type="button" id="predict-button" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out">
+                    Predict Price
+                </button>
+            </form>
+        </aside>
+
+        <!-- Main Content Area for Result -->
+        <main class="w-full md:w-2/3 lg:w-3/4 bg-gray-100 p-6 md:p-12">
+            <div class="max-w-2xl mx-auto">
+                <h1 class="text-4xl font-bold text-gray-900 mb-4">Used Phone Price Predictor</h1>
+                <p class="text-lg text-gray-600 mb-8">
+                    Select your phone's details in the sidebar to get an estimated resale value. This tool simulates
+                    a prediction based on common factors like age, condition, and specs.
+                </p>
+                
+                <!-- Result Display -->
+                <div id="result-container" class="bg-white p-8 rounded-2xl shadow-xl transition-all duration-300 ease-in-out" style="display: none;">
+                    <h3 class="text-lg font-medium text-gray-600">Estimated Resale Value</h3>
+                    <p id="result-price" class="text-5xl font-extrabold text-blue-600 mt-2">
+                        <!-- Price will be inserted here -->
+                    </p>
+                    <p class="text-sm text-gray-500 mt-4">
+                        *This is a simulated price for demonstration purposes. Actual market value may vary.
+                    </p>
+                </div>
+
+                <!-- Placeholder when no result is shown -->
+                <div id="result-placeholder" class="bg-white p-8 rounded-2xl shadow-xl border-2 border-dashed border-gray-300">
+                    <h3 class="text-lg font-medium text-gray-600 text-center">Your estimated price will appear here</h3>
+                    <p class="text-5xl font-extrabold text-gray-300 text-center mt-2">
+                        ₹ --,--
+                    </p>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // --- DATA ---
+            // This object holds all the data for our dynamic dropdowns
+            const phoneData = {
+                brands: {
+                    "Apple": ["iPhone 14 Pro Max", "iPhone 14", "iPhone 13 Pro", "iPhone 13", "iPhone 12", "iPhone 11", "iPhone SE (3rd Gen)"],
+                    "Samsung": ["Galaxy S23 Ultra", "Galaxy S22", "Galaxy A54", "Galaxy Z Fold 4", "Galaxy M33", "Galaxy F14"],
+                    "Google": ["Pixel 7 Pro", "Pixel 7", "Pixel 6a", "Pixel 6", "Pixel 5"],
+                    "OnePlus": ["OnePlus 11", "OnePlus 10T", "OnePlus Nord 3", "OnePlus 9RT", "OnePlus 8"],
+                    "Realme": ["Realme 11 Pro+", "Realme GT 2", "Realme 10 Pro", "Realme C55", "Realme 9i"],
+                    "Xiaomi": ["Redmi Note 12 Pro", "Xiaomi 13 Pro", "Mi 11X", "Redmi K50i", "Poco F5"]
+                },
+                ram: [2, 3, 4, 6, 8, 12, 16],
+                storage: [32, 64, 128, 256, 512, 1024],
+                // The values here are multipliers for the prediction logic
+                condition: {
+                    "Like New": 1.0,
+                    "Good": 0.85,
+                    "Fair": 0.7,
+                    "Poor": 0.5
+                }
+            };
+
+            // --- DOM Element Selection ---
+            const brandSelect = document.getElementById('brand');
+            const modelSelect = document.getElementById('model');
+            const ramSelect = document.getElementById('ram');
+            const storageSelect = document.getElementById('storage');
+            const conditionSelect = document.getElementById('condition');
+            const batterySlider = document.getElementById('battery');
+            const batteryValue = document.getElementById('battery-value');
+            const ageSlider = document.getElementById('age');
+            const ageValue = document.getElementById('age-value');
+            const originalPriceInput = document.getElementById('original-price');
+            const predictButton = document.getElementById('predict-button');
+            const resultContainer = document.getElementById('result-container');
+            const resultPrice = document.getElementById('result-price');
+            const resultPlaceholder = document.getElementById('result-placeholder');
+
+            // --- Initialization ---
+            
+            // Function to populate a select dropdown
+            function populateDropdown(selectElement, items) {
+                // If items is an array
+                if (Array.isArray(items)) {
+                    items.forEach(item => {
+                        const option = document.createElement('option');
+                        option.value = item;
+                        option.textContent = `${item}`;
+                        selectElement.appendChild(option);
+                    });
+                } 
+                // If items is an object (like condition)
+                else {
+                    Object.keys(items).forEach(key => {
+                        const option = document.createElement('option');
+                        option.value = key;
+                        option.textContent = key;
+                        selectElement.appendChild(option);
+                    });
+                }
+            }
+            
+            // Populate all static dropdowns on page load
+            populateDropdown(brandSelect, Object.keys(phoneData.brands));
+            populateDropdown(ramSelect, phoneData.ram);
+            populateDropdown(storageSelect, phoneData.storage);
+            populateDropdown(conditionSelect, phoneData.condition);
+
+
+            // --- Event Listeners ---
+
+            // Update Model dropdown when Brand changes
+            brandSelect.addEventListener('change', function() {
+                const selectedBrand = this.value;
+                
+                // Clear previous model options
+                modelSelect.innerHTML = ''; 
+                
+                if (selectedBrand) {
+                    modelSelect.disabled = false;
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = "";
+                    defaultOption.textContent = "Select Model";
+                    modelSelect.appendChild(defaultOption);
+                    
+                    // Populate with new models
+                    const models = phoneData.brands[selectedBrand];
+                    populateDropdown(modelSelect, models);
+                } else {
+                    // Reset and disable if no brand is selected
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = "";
+                    defaultOption.textContent = "Select Brand First";
+                    modelSelect.appendChild(defaultOption);
+                    modelSelect.disabled = true;
+                }
+            });
+
+            // Update slider value text for Battery
+            batterySlider.addEventListener('input', function() {
+                batteryValue.textContent = this.value;
+            });
+
+            // Update slider value text for Age
+            ageSlider.addEventListener('input', function() {
+                ageValue.textContent = this.value;
+            });
+
+            // Handle the prediction button click
+            predictButton.addEventListener('click', function() {
+                // 1. Gather all input values
+                const originalPrice = parseFloat(originalPriceInput.value) || 0;
+                const age = parseFloat(ageSlider.value);
+                const battery = parseFloat(batterySlider.value);
+                const condition = conditionSelect.value;
+                const ram = parseFloat(ramSelect.value) || 0;
+                const storage = parseFloat(storageSelect.value) || 0;
+                
+                // 2. Check for missing values
+                if (!brandSelect.value || !modelSelect.value || !ram || !storage || !condition || !originalPrice) {
+                    alert('Please fill in all the fields to get a prediction.');
+                    return;
+                }
+
+                // 3. Get the multiplier for condition
+                const conditionMultiplier = phoneData.condition[condition];
+                
+                // 4. Run the simulation logic
+                const predictedPrice = calculateSimulatedPrice(originalPrice, age, battery, conditionMultiplier, ram, storage);
+                
+                // 5. Display the result
+                // Format as Indian Rupees
+                const formatter = new Intl.NumberFormat('en-IN', {
+                    style: 'currency',
+                    currency: 'INR',
+                    maximumFractionDigits: 0,
+                });
+                
+                resultPrice.textContent = formatter.format(predictedPrice);
+                resultPlaceholder.style.display = 'none';
+                resultContainer.style.display = 'block';
+            });
+
+
+            // --- SIMULATION LOGIC ---
+            /**
+             * This function simulates the ML model's prediction.
+             * It's not a real model, but it uses a formula based on the inputs.
+             */
+            function calculateSimulatedPrice(original, age, battery, condition, ram, storage) {
+                // Start with a base depreciation
+                let basePrice = original * 0.5;
+
+                // 1. Apply age depreciation (e.g., 12% per year)
+                // (1 - 0.12)^age
+                let ageFactor = Math.pow(0.88, age);
+
+                // 2. Apply condition multiplier
+                let conditionFactor = condition; // This is already 1.0, 0.85, 0.7, or 0.5
+
+                // 3. Apply battery health factor (accounts for 10% of value, from 90% to 100%)
+                let batteryFactor = 0.9 + (battery / 100) * 0.1;
+
+                // 4. Add a bonus for specs (RAM and Storage)
+                // This is a simple bonus added on top
+                let specBonus = (ram * 300) + (storage * 10); // e.g., 8GB RAM = 2400, 256GB Storage = 2560
+
+                // Calculate final price
+                let finalPrice = (basePrice * ageFactor * conditionFactor * batteryFactor) + specBonus;
+                
+                // Ensure price is not negative or ridiculously low
+                // and not higher than the original price
+                if (finalPrice < 1000) finalPrice = 1000;
+                if (finalPrice > original) finalPrice = original * 0.9; // Cap at 90% of original
+                
+                // Round to nearest 10
+                return Math.round(finalPrice / 10) * 10;
+            }
+
+        });
+    </script>
+
+</body>
+</html>
